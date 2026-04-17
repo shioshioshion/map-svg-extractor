@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Map to SVG — マップベクター抽出ツール</title>
+    <meta name="description" content="地図データから道路をSVG形式で抽出するツール。カスタマイズ可能な配色で美しいマップアートを生成。" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script type="module" crossorigin src="/map-svg-extractor/assets/index-BG8PDYBK.js"></script>
+  <link rel="stylesheet" crossorigin href="/map-svg-extractor/assets/index-B-g_CjmH.css">
+</head>
+
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 7V17L12 22L21 17V7L12 2L3 7Z" />
+                    <path d="M12 12L21 7" />
+                    <path d="M12 12V22" />
+                    <path d="M12 12L3 7" />
+                </svg>
+                <span class="logo-text">Map<span class="logo-accent">to</span>SVG</span>
+            </div>
+            <p class="app-tagline">地図からベクターアートを生成</p>
+        </header>
+
+        <!-- Main Layout -->
+        <main class="main-layout">
+            <!-- Map Container -->
+            <div class="map-wrapper">
+                <div id="map"></div>
+                <div class="map-overlay-info">
+                    <span id="zoom-level">Zoom: 14</span>
+                    <span id="center-coords">37.9122, 140.1167</span>
+                </div>
+            </div>
+
+            <!-- Control Panel -->
+            <aside class="control-panel">
+                <div class="panel-section">
+                    <h2 class="panel-title">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="3" />
+                            <path
+                                d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83" />
+                        </svg>
+                        カラー設定
+                    </h2>
+                    <div class="color-controls">
+                        <div class="color-field">
+                            <label for="road-color">道路の色</label>
+                            <div class="color-input-wrap">
+                                <input type="color" id="road-color" value="#ffffff" />
+                                <span class="color-hex" id="road-color-hex">#FFFFFF</span>
+                            </div>
+                        </div>
+                        <div class="color-field">
+                            <label for="bg-color">背景の色</label>
+                            <div class="color-input-wrap">
+                                <input type="color" id="bg-color" value="#000000" />
+                                <span class="color-hex" id="bg-color-hex">#000000</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h2 class="panel-title">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                            <polyline points="22 4 12 14.01 9 11.01" />
+                        </svg>
+                        道路フィルター
+                    </h2>
+                    <div class="road-filters">
+                        <label class="filter-item">
+                            <input type="checkbox" id="filter-highway" checked data-group="highway" />
+                            <span class="filter-check"></span>
+                            <span class="filter-label">高速道路</span>
+                            <span class="filter-line filter-line-highway"></span>
+                        </label>
+                        <label class="filter-item">
+                            <input type="checkbox" id="filter-primary" checked data-group="primary" />
+                            <span class="filter-check"></span>
+                            <span class="filter-label">国道</span>
+                            <span class="filter-line filter-line-primary"></span>
+                        </label>
+                        <label class="filter-item">
+                            <input type="checkbox" id="filter-secondary" checked data-group="secondary" />
+                            <span class="filter-check"></span>
+                            <span class="filter-label">主要地方道</span>
+                            <span class="filter-line filter-line-secondary"></span>
+                        </label>
+                        <label class="filter-item">
+                            <input type="checkbox" id="filter-tertiary" checked data-group="tertiary" />
+                            <span class="filter-check"></span>
+                            <span class="filter-label">一般県道</span>
+                            <span class="filter-line filter-line-tertiary"></span>
+                        </label>
+                        <label class="filter-item">
+                            <input type="checkbox" id="filter-residential" checked data-group="residential" />
+                            <span class="filter-check"></span>
+                            <span class="filter-label">生活道路</span>
+                            <span class="filter-line filter-line-residential"></span>
+                        </label>
+                        <label class="filter-item">
+                            <input type="checkbox" id="filter-minor" checked data-group="minor" />
+                            <span class="filter-check"></span>
+                            <span class="filter-label">小道・歩道</span>
+                            <span class="filter-line filter-line-minor"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h2 class="panel-title">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2" />
+                            <path d="M3 9h18M9 3v18" />
+                        </svg>
+                        出力設定
+                    </h2>
+                    <div class="size-control">
+                        <label for="svg-width">画像幅 (px)</label>
+                        <input type="number" id="svg-width" value="2000" min="500" max="8000" step="100" />
+                    </div>
+                    <div class="size-control">
+                        <label for="stroke-scale">線の太さ倍率</label>
+                        <input type="range" id="stroke-scale" min="0.2" max="3" step="0.1" value="1" />
+                        <span id="stroke-scale-val">1.0x</span>
+                    </div>
+                    <div class="size-control">
+                        <label for="png-scale">PNG解像度</label>
+                        <select id="png-scale">
+                            <option value="1">1x (標準)</option>
+                            <option value="2" selected>2x (高画質)</option>
+                            <option value="3">3x (超高画質)</option>
+                            <option value="4">4x (印刷用)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <button id="generate-btn" class="btn-primary">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                        </svg>
+                        <span>SVGを生成</span>
+                    </button>
+                </div>
+
+                <!-- Preview -->
+                <div class="panel-section preview-section" id="preview-section" style="display:none;">
+                    <h2 class="panel-title">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                            <circle cx="12" cy="12" r="3" />
+                        </svg>
+                        プレビュー
+                    </h2>
+                    <div class="preview-container" id="preview-container"></div>
+                    <div class="download-buttons">
+                        <button id="download-btn" class="btn-download">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                <polyline points="7 10 12 15 17 10" />
+                                <line x1="12" y1="15" x2="12" y2="3" />
+                            </svg>
+                            <span>SVG</span>
+                        </button>
+                        <button id="download-png-btn" class="btn-download btn-download-png">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                <polyline points="7 10 12 15 17 10" />
+                                <line x1="12" y1="15" x2="12" y2="3" />
+                            </svg>
+                            <span>PNG</span>
+                        </button>
+                    </div>
+                </div>
+            </aside>
+        </main>
+
+        <!-- Loading Overlay -->
+        <div id="loading-overlay" class="loading-overlay" style="display:none;">
+            <div class="loading-content">
+                <div class="loading-spinner"></div>
+                <p class="loading-text">道路データを取得中...</p>
+                <p class="loading-sub" id="loading-sub">Overpass APIに問い合わせています</p>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>
